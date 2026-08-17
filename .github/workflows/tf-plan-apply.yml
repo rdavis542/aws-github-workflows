@@ -101,7 +101,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: terraform-plan
-          path: terraform/tf.plan
+          # terraform/build/ carries any local package artifacts (e.g. Lambda zips from
+          # archive_file data sources) produced during `terraform plan`. The apply job runs
+          # on a separate runner, so without this, `terraform apply` fails trying to read
+          # files that only ever existed on the plan job's filesystem.
+          path: |
+            terraform/tf.plan
+            terraform/build/
+          if-no-files-found: ignore
           retention-days: 5
 
       - name: Setup Infracost
