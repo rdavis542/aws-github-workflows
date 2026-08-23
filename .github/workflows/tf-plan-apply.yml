@@ -104,6 +104,7 @@ jobs:
         id: plan
         env:
           TF_VAR_db_password: ${{ secrets.TF_VAR_DB_PASSWORD }}
+          TF_VAR_admin_token: ${{ secrets.ADMIN_TOKEN }}
         run: |
           PLAN_ARGS="-no-color -out=tf.plan"
           if [ -n "${{ inputs.var_file }}" ]; then
@@ -239,6 +240,7 @@ jobs:
       - name: Terraform Apply
         env:
           TF_VAR_db_password: ${{ secrets.TF_VAR_DB_PASSWORD }}
+          TF_VAR_admin_token: ${{ secrets.ADMIN_TOKEN }}
         run: terraform apply -auto-approve tf.plan
 
       - name: Generate summary
