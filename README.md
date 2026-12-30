@@ -82,14 +82,24 @@ jobs:
     secrets: inherit
 ```
 
+## Approvals
+
+Plans run with a read-only AWS role. Applies and destroys use the admin role, which only accepts jobs in the calling repo's `production` environment.
+
+To let a new repo apply, in this order:
+
+1. In the repo's settings, create a `production` environment with yourself as required reviewer and `main` as the only allowed branch. If it's missing, GitHub creates it on the first run with no protection.
+2. Add the repo to `terraform_apply_repos` in `aws-github-oidc` and apply that.
+
+Read the plan before approving: the apply job runs the plan file saved by the plan job.
+
 ## Secrets
 
 All workflows use `secrets: inherit` from the calling repo. Required secrets:
 
 | Secret | Used by |
 |---|---|
-| `AWS_ACCESS_KEY_ID` | tf-plan-apply, tf-destroy |
-| `AWS_SECRET_ACCESS_KEY` | tf-plan-apply, tf-destroy |
+| `AWS_TERRAFORM_ROLE_ARN` | tf-plan-apply, tf-destroy (OIDC). Plans use the read-only role with the same name plus `-plan` |
 | `AWS_PACKER_ROLE_ARN` | packer-build (OIDC) |
 | `TF_VAR_DB_PASSWORD` | tf-plan-apply, tf-destroy (auroradb only — empty for other projects) |
 | `INFRACOST_API_KEY` | tf-plan-apply PR comments (optional — silently skipped if absent) |
