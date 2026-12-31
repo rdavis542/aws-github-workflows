@@ -27,6 +27,9 @@ jobs:
   tf-destroy:
     name: Terraform Destroy
     runs-on: ubuntu-latest
+    # The admin role only accepts jobs in this environment. Each repo's
+    # environment needs a required reviewer and main as its only branch.
+    environment: production
     defaults:
       run:
         working-directory: terraform
